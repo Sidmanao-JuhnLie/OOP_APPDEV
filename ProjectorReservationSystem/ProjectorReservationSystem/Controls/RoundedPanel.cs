@@ -32,9 +32,9 @@ namespace ProjectorReservationSystem.Controls
             get => _cornerRadius;
             set { _cornerRadius = Math.Max(0, value); Invalidate(); }
         }
-
+        
         [Category("Appearance")]
-        [Description("Color of the 1px border. Empty = no border.")]
+        [Description("Color of the 1px border. Empty = no border.")] 
         public Color BorderColor
         {
             get => _borderColor;

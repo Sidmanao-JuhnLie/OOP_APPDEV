@@ -1,3 +1,7 @@
+using ProjectorReservationSystem.DataAccess;
+using ProjectorReservationSystem.Forms;
+using ProjectorReservationSystem.Helpers;
+using ProjectorReservationSystem.Models;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -5,7 +9,6 @@ using System.Data;
 using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
-using ProjectorReservationSystem.Helpers;
 
 namespace ProjectorReservationSystem.Pages
 {
@@ -29,7 +32,20 @@ namespace ProjectorReservationSystem.Pages
 
             // The project has no data layer yet, so show the mockup's sample rows.
             // TODO: delete this call and fill the tables with AddProjectorRow / AddRepairLogRow from real data.
-            LoadSampleData();
+            LoadProjectors();
+            AppEvents.DataChanged += LoadProjectors;
+            Disposed += (s, e) => AppEvents.DataChanged -= LoadProjectors;
+            bool isAdmin = Session.CurrentUser != null && Session.CurrentUser.IsAdmin();
+
+            LoadRepairLogs();
+            AppEvents.DataChanged += LoadRepairLogs;
+            Disposed += (s, e) => AppEvents.DataChanged -= LoadRepairLogs;
+
+            // only the admin logs repairs and changes their status
+            //bool isAdmin = Session.CurrentUser != null && Session.CurrentUser.IsAdmin();
+            btnLogRepair.Visible = isAdmin;
+            if (isAdmin) SetupRepairMenu();
+            //LoadSampleData();
         }
 
         // ---------------------------------------------------------------------
@@ -44,6 +60,58 @@ namespace ProjectorReservationSystem.Pages
                 var row = dgvProjectors.CurrentRow;
                 return row == null ? null : Convert.ToString(row.Cells[colProjector.Index].Value);
             }
+        }
+
+        private void LoadRepairLogs()
+        {
+            ClearRepairLogs();                                          // existing helper
+
+            foreach (RepairLog l in new RepairRepository().GetAll())
+            {
+                AddRepairLogRow(l.LoggedDate.ToString("MMM dd"), l.ProjectorCode, l.Issue, l.Technician, l.Status);
+                dgvRepairLogs.Rows[dgvRepairLogs.Rows.Count - 1].Tag = l.Id;   // remember the database Id of this row
+            }
+        }
+
+        // right-click a repair log to change it
+        private void SetupRepairMenu()
+        {
+            var menu = new ContextMenuStrip();
+            menu.Items.Add("Mark as completed", null, (s, e) => ChangeRepairStatus("Completed"));
+            menu.Items.Add("Mark as under repair", null, (s, e) => ChangeRepairStatus("Under Repair"));
+            menu.Items.Add("Delete log", null, (s, e) => DeleteRepairLog());
+            dgvRepairLogs.ContextMenuStrip = menu;
+
+            // a right-click should also select the row under the mouse
+            dgvRepairLogs.CellMouseDown += (s, e) =>
+            {
+                if (e.Button == MouseButtons.Right && e.RowIndex >= 0)
+                    dgvRepairLogs.CurrentCell = dgvRepairLogs.Rows[e.RowIndex].Cells[0];
+            };
+        }
+
+        private void ChangeRepairStatus(string status)
+        {
+            if (dgvRepairLogs.CurrentRow?.Tag is not int logId)
+            {
+                MessageBox.Show("Select a repair log first.");
+                return;
+            }
+            new RepairRepository().UpdateStatus(logId, status);
+            AppEvents.NotifyDataChanged();           // refreshes the tables and the Overview
+        }
+
+        private void DeleteRepairLog()
+        {
+            if (dgvRepairLogs.CurrentRow?.Tag is not int logId)
+            {
+                MessageBox.Show("Select a repair log first.");
+                return;
+            }
+            if (MessageBox.Show("Delete this repair log?", "Confirm", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+
+            new RepairRepository().Delete(logId);
+            AppEvents.NotifyDataChanged();
         }
 
         public void ClearProjectors() => dgvProjectors.Rows.Clear();
@@ -73,7 +141,13 @@ namespace ProjectorReservationSystem.Pages
 
         private void btnLogRepair_Click(object sender, EventArgs e)
         {
-            LogRepairRequested?.Invoke(this, EventArgs.Empty);
+            LogRepairRequested?.Invoke(this, EventArgs.Empty);      // keep this existing line
+
+            using var form = new LogRepairForm(SelectedProjector);  // SelectedProjector = highlighted row's code
+            if (form.ShowDialog(FindForm()) == DialogResult.OK)
+            {
+                AppEvents.NotifyDataChanged();
+            }
         }
 
         /// <summary>Paints the Condition column as a colored pill.</summary>
@@ -99,7 +173,7 @@ namespace ProjectorReservationSystem.Pages
             e.Handled = true;
         }
 
-        private void LoadSampleData()
+        /*private void LoadSampleData()
         {
             AddProjectorRow("PJ-01", "Mini M1", "In Use",       "Nov 10", "AV Room");
             AddProjectorRow("PJ-02", "Mini M1", "Available",    "Nov 12", "AV Room");
@@ -114,6 +188,30 @@ namespace ProjectorReservationSystem.Pages
             // The mockup shows no highlighted row in either table.
             dgvProjectors.CurrentCell = null;
             dgvRepairLogs.CurrentCell = null;
+        }*/
+
+        private void LoadProjectors()
+        {
+            ClearProjectors();                                  // helper that already exists in this file
+
+            foreach (Projector p in new ProjectorRepository().GetAll())
+            {
+                // show "In Use" when every unit is reserved
+                string condition = (p.Condition == "Available" && p.AvailableQty == 0) ? "In Use" : p.Condition;
+
+                AddProjectorRow(p.Code, p.Model, condition,
+                                p.LastChecked.ToString("MMM dd"), p.Location);   // existing helper, 5 columns
+            }
+        }
+
+        private void btnAddProjector_Click(object sender, EventArgs e)
+        {
+            using var form = new AddProjectorForm();
+
+            if (form.ShowDialog(FindForm()) == DialogResult.OK)
+            {
+                LoadProjectors();      // refresh the grid so the new projector appears
+            }
         }
     }
 }

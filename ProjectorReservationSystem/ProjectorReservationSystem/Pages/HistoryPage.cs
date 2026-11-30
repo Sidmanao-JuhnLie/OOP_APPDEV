@@ -8,6 +8,8 @@ using System.Text;
 using System.Windows.Forms;
 using ProjectorReservationSystem.Controls;
 using ProjectorReservationSystem.Helpers;
+using ProjectorReservationSystem.DataAccess;
+using ProjectorReservationSystem.Models;
 
 namespace ProjectorReservationSystem.Pages
 {
@@ -27,7 +29,10 @@ namespace ProjectorReservationSystem.Pages
 
             // The project has no data layer yet, so show the mockup's sample data.
             // TODO: delete this call, subscribe to ProjectorSelected and fill the page from real data instead.
-            LoadSampleData();
+            ProjectorSelected += ShowBorrowerHistory;   // answer the click event (subscribe first)
+            LoadProjectorList();
+            AppEvents.DataChanged += LoadProjectorList;
+            Disposed += (s, e) => AppEvents.DataChanged -= LoadProjectorList;
         }
 
         // ---------------------------------------------------------------------
@@ -106,7 +111,7 @@ namespace ProjectorReservationSystem.Pages
         // ---------------------------------------------------------------------
         // Sample data (remove when real data is connected)
         // ---------------------------------------------------------------------
-
+        /*
         private void LoadSampleData()
         {
             ProjectorSelected += ShowSampleHistory;
@@ -139,6 +144,35 @@ namespace ProjectorReservationSystem.Pages
                     AddBorrowerHistoryEntry("Nov 15, 2026", "Paolo Cruz", "Returned");
                     break;
                 // PJ-04: no entries, so the timeline shows its "No borrower history yet" text
+            }
+        }*/
+
+        private void LoadProjectorList()
+        {
+            ClearProjectors();                                   // existing helper
+
+            foreach (Projector p in new ProjectorRepository().GetAll())
+            {
+                AddProjector(p.Code);                            // existing helper
+            }
+
+            if (lstProjectors.Items.Count > 0)
+            {
+                lstProjectors.SelectedIndex = 0;                 // select the first one, this fires ProjectorSelected
+            }
+        }
+
+        // runs every time a projector is clicked: show its borrowers, newest first
+        private void ShowBorrowerHistory(object? sender, string projectorCode)
+        {
+            List<Reservation> history = new ReservationRepository().GetAll()
+                .Where(r => r.ProjectorCode == projectorCode)
+                .OrderByDescending(r => r.ReservedDate)
+                .ToList();
+
+            foreach (Reservation r in history)
+            {
+                AddBorrowerHistoryEntry(r.ReservedDate.ToString("MMM dd, yyyy"), r.BorrowerName, r.Status);   // existing helper
             }
         }
     }

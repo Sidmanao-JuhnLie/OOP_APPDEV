@@ -1,3 +1,7 @@
+using ProjectorReservationSystem.Controls;
+using ProjectorReservationSystem.DataAccess;
+using ProjectorReservationSystem.Helpers;
+using ProjectorReservationSystem.DataAccess;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -5,13 +9,14 @@ using System.Data;
 using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
-using ProjectorReservationSystem.Controls;
-using ProjectorReservationSystem.Helpers;
+using ProjectorReservationSystem.Models;
 
 namespace ProjectorReservationSystem.Forms
 {
     public partial class LoginForm : Form
     {
+        //Temporary Account
+
         public LoginForm()
         {
             InitializeComponent();
@@ -57,7 +62,12 @@ namespace ProjectorReservationSystem.Forms
 
         private void linkLabel1_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-
+            using var register = new RegisterForm();
+            if (register.ShowDialog(this) == DialogResult.OK)
+            {
+                txtPassword.Clear();
+                txtPassword.Focus();
+            }
         }
 
         private void tableLayoutPanel1_Paint(object sender, PaintEventArgs e)
@@ -66,6 +76,43 @@ namespace ProjectorReservationSystem.Forms
         }
 
         private void LoginForm_Load(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnSubmit_Click(object sender, EventArgs e)
+        {
+            
+            try
+            {
+                User? user = new UserRepository().Login(txtEmail.Text, txtPassword.Text);
+                if (user == null)
+                {
+                    MessageBox.Show("Wrong email or password");
+                    return;
+                }
+                Session.CurrentUser = user;
+                var mainform = new MainForm();
+                mainform.SetCurrentUser(user.FullName, user.Role);
+                mainform.FormClosed += (s, args) =>
+                {
+                    if (!Visible) Close();
+                };
+                mainform.Show();
+                Hide();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Database error: " + ex.Message);
+            }
+        }
+
+        private void pnlTopBar_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void txtEmail_TextChanged(object sender, EventArgs e)
         {
 
         }
