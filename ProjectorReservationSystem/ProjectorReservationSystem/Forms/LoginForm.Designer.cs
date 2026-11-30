@@ -61,9 +61,9 @@ namespace ProjectorReservationSystem.Forms
             pnlEmailBox.SuspendLayout();
             pnlPasswordBox.SuspendLayout();
             SuspendLayout();
-            //
+            // 
             // pnlTopBar
-            //
+            // 
             pnlTopBar.BackColor = Color.White;
             pnlTopBar.Controls.Add(flpWIndowBtns);
             pnlTopBar.Dock = DockStyle.Top;
@@ -71,9 +71,10 @@ namespace ProjectorReservationSystem.Forms
             pnlTopBar.Name = "pnlTopBar";
             pnlTopBar.Size = new Size(1024, 32);
             pnlTopBar.TabIndex = 3;
-            //
+            pnlTopBar.Paint += pnlTopBar_Paint;
+            // 
             // flpWIndowBtns
-            //
+            // 
             flpWIndowBtns.Controls.Add(btnMin);
             flpWIndowBtns.Controls.Add(btnClose);
             flpWIndowBtns.Dock = DockStyle.Right;
@@ -82,9 +83,9 @@ namespace ProjectorReservationSystem.Forms
             flpWIndowBtns.Size = new Size(98, 32);
             flpWIndowBtns.TabIndex = 2;
             flpWIndowBtns.WrapContents = false;
-            //
+            // 
             // btnMin
-            //
+            // 
             btnMin.BackColor = Color.White;
             btnMin.Cursor = Cursors.Hand;
             btnMin.FlatAppearance.BorderSize = 0;
@@ -100,9 +101,9 @@ namespace ProjectorReservationSystem.Forms
             btnMin.TabStop = false;
             btnMin.Text = "— ";
             btnMin.UseVisualStyleBackColor = false;
-            //
+            // 
             // btnClose
-            //
+            // 
             btnClose.BackColor = Color.White;
             btnClose.Cursor = Cursors.Hand;
             btnClose.FlatAppearance.BorderSize = 0;
@@ -118,9 +119,9 @@ namespace ProjectorReservationSystem.Forms
             btnClose.TabStop = false;
             btnClose.Text = "✕ ";
             btnClose.UseVisualStyleBackColor = false;
-            //
+            // 
             // tlpSplit
-            //
+            // 
             tlpSplit.ColumnCount = 2;
             tlpSplit.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
             tlpSplit.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
@@ -134,9 +135,9 @@ namespace ProjectorReservationSystem.Forms
             tlpSplit.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             tlpSplit.Size = new Size(1024, 544);
             tlpSplit.TabIndex = 0;
-            //
+            // 
             // pnlLeft
-            //
+            // 
             pnlLeft.BackColor = Color.White;
             pnlLeft.Controls.Add(pnlHero);
             pnlLeft.Dock = DockStyle.Fill;
@@ -146,9 +147,9 @@ namespace ProjectorReservationSystem.Forms
             pnlLeft.Padding = new Padding(16, 8, 8, 16);
             pnlLeft.Size = new Size(512, 544);
             pnlLeft.TabIndex = 0;
-            //
+            // 
             // pnlHero
-            //
+            // 
             pnlHero.BackColor = Color.FromArgb(246, 246, 252);
             pnlHero.Controls.Add(lblBrand);
             pnlHero.Controls.Add(picIllustration);
@@ -158,9 +159,9 @@ namespace ProjectorReservationSystem.Forms
             pnlHero.Name = "pnlHero";
             pnlHero.Size = new Size(488, 520);
             pnlHero.TabIndex = 0;
-            //
+            // 
             // lblBrand
-            //
+            // 
             lblBrand.Anchor = AnchorStyles.None;
             lblBrand.BackColor = Color.Transparent;
             lblBrand.Font = new Font("Segoe UI Semibold", 14F, FontStyle.Regular, GraphicsUnit.Point, 0);
@@ -171,9 +172,9 @@ namespace ProjectorReservationSystem.Forms
             lblBrand.TabIndex = 1;
             lblBrand.Text = "Projector Reservation";
             lblBrand.TextAlign = ContentAlignment.MiddleCenter;
-            //
+            // 
             // picIllustration
-            //
+            // 
             picIllustration.Anchor = AnchorStyles.None;
             picIllustration.BackColor = Color.Transparent;
             picIllustration.Location = new Point(149, 162);
@@ -181,9 +182,9 @@ namespace ProjectorReservationSystem.Forms
             picIllustration.Size = new Size(190, 144);
             picIllustration.TabIndex = 0;
             picIllustration.TabStop = false;
-            //
+            // 
             // pnlRight
-            //
+            // 
             pnlRight.BackColor = Color.White;
             pnlRight.Controls.Add(pnlCard);
             pnlRight.Dock = DockStyle.Fill;
@@ -192,9 +193,9 @@ namespace ProjectorReservationSystem.Forms
             pnlRight.Name = "pnlRight";
             pnlRight.Size = new Size(512, 544);
             pnlRight.TabIndex = 1;
-            //
+            // 
             // pnlCard
-            //
+            // 
             pnlCard.Anchor = AnchorStyles.None;
             pnlCard.BackColor = Color.White;
             pnlCard.Controls.Add(tableLayoutPanel1);
@@ -202,9 +203,9 @@ namespace ProjectorReservationSystem.Forms
             pnlCard.Name = "pnlCard";
             pnlCard.Size = new Size(340, 360);
             pnlCard.TabIndex = 0;
-            //
+            // 
             // tableLayoutPanel1
-            //
+            // 
             tableLayoutPanel1.BackColor = Color.Transparent;
             tableLayoutPanel1.ColumnCount = 1;
             tableLayoutPanel1.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
@@ -235,65 +236,65 @@ namespace ProjectorReservationSystem.Forms
             tableLayoutPanel1.Size = new Size(340, 360);
             tableLayoutPanel1.TabIndex = 8;
             tableLayoutPanel1.Paint += tableLayoutPanel1_Paint;
-            //
+            // 
             // lblTitle
-            //
+            // 
             lblTitle.Anchor = AnchorStyles.Left;
             lblTitle.AutoSize = true;
             lblTitle.BackColor = Color.Transparent;
             lblTitle.Font = new Font("Segoe UI Semibold", 20F, FontStyle.Regular, GraphicsUnit.Point, 0);
             lblTitle.ForeColor = Color.FromArgb(31, 29, 59);
-            lblTitle.Location = new Point(0, 4);
+            lblTitle.Location = new Point(0, 3);
             lblTitle.Margin = new Padding(0);
             lblTitle.Name = "lblTitle";
-            lblTitle.Size = new Size(177, 36);
+            lblTitle.Size = new Size(194, 37);
             lblTitle.TabIndex = 0;
             lblTitle.Text = "Welcome back";
-            //
+            // 
             // lblSubtitle
-            //
+            // 
             lblSubtitle.Anchor = AnchorStyles.Left;
             lblSubtitle.AutoSize = true;
             lblSubtitle.BackColor = Color.Transparent;
             lblSubtitle.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
             lblSubtitle.ForeColor = Color.FromArgb(107, 107, 138);
-            lblSubtitle.Location = new Point(0, 5);
+            lblSubtitle.Location = new Point(0, 48);
             lblSubtitle.Margin = new Padding(0);
             lblSubtitle.Name = "lblSubtitle";
-            lblSubtitle.Size = new Size(184, 19);
+            lblSubtitle.Size = new Size(182, 19);
             lblSubtitle.TabIndex = 1;
             lblSubtitle.Text = "Log in to reserve a projector";
             lblSubtitle.Click += lblSubtitle_Click;
-            //
+            // 
             // lblEmail
-            //
+            // 
             lblEmail.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             lblEmail.AutoSize = true;
             lblEmail.BackColor = Color.Transparent;
             lblEmail.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
             lblEmail.ForeColor = Color.FromArgb(31, 29, 59);
-            lblEmail.Location = new Point(0, 3);
+            lblEmail.Location = new Point(0, 99);
             lblEmail.Margin = new Padding(0, 0, 0, 4);
             lblEmail.Name = "lblEmail";
-            lblEmail.Size = new Size(40, 19);
+            lblEmail.Size = new Size(43, 19);
             lblEmail.TabIndex = 2;
             lblEmail.Text = "Email";
-            //
+            // 
             // pnlEmailBox
-            //
+            // 
             pnlEmailBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             pnlEmailBox.BackColor = Color.White;
             pnlEmailBox.BorderColor = Color.FromArgb(229, 229, 238);
             pnlEmailBox.Controls.Add(txtEmail);
             pnlEmailBox.CornerRadius = 12;
-            pnlEmailBox.Location = new Point(0, 94);
+            pnlEmailBox.Location = new Point(0, 122);
             pnlEmailBox.Margin = new Padding(0, 0, 0, 8);
             pnlEmailBox.Name = "pnlEmailBox";
             pnlEmailBox.Size = new Size(340, 46);
             pnlEmailBox.TabIndex = 3;
-            //
+            // 
             // txtEmail
-            //
+            // 
             txtEmail.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             txtEmail.BackColor = Color.White;
             txtEmail.BorderStyle = BorderStyle.None;
@@ -302,39 +303,40 @@ namespace ProjectorReservationSystem.Forms
             txtEmail.Location = new Point(16, 13);
             txtEmail.Name = "txtEmail";
             txtEmail.PlaceholderText = "you@school.edu";
-            txtEmail.Size = new Size(308, 19);
+            txtEmail.Size = new Size(308, 18);
             txtEmail.TabIndex = 0;
-            //
+            txtEmail.TextChanged += txtEmail_TextChanged;
+            // 
             // lblPassword
-            //
+            // 
             lblPassword.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             lblPassword.AutoSize = true;
             lblPassword.BackColor = Color.Transparent;
             lblPassword.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
             lblPassword.ForeColor = Color.FromArgb(31, 29, 59);
-            lblPassword.Location = new Point(0, 3);
+            lblPassword.Location = new Point(0, 179);
             lblPassword.Margin = new Padding(0, 0, 0, 4);
             lblPassword.Name = "lblPassword";
             lblPassword.Size = new Size(68, 19);
             lblPassword.TabIndex = 5;
             lblPassword.Text = "Password";
             lblPassword.Click += lblPassword_Click;
-            //
+            // 
             // pnlPasswordBox
-            //
+            // 
             pnlPasswordBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             pnlPasswordBox.BackColor = Color.White;
             pnlPasswordBox.BorderColor = Color.FromArgb(229, 229, 238);
             pnlPasswordBox.Controls.Add(txtPassword);
             pnlPasswordBox.CornerRadius = 12;
-            pnlPasswordBox.Location = new Point(0, 174);
+            pnlPasswordBox.Location = new Point(0, 202);
             pnlPasswordBox.Margin = new Padding(0, 0, 0, 8);
             pnlPasswordBox.Name = "pnlPasswordBox";
             pnlPasswordBox.Size = new Size(340, 46);
             pnlPasswordBox.TabIndex = 6;
-            //
+            // 
             // txtPassword
-            //
+            // 
             txtPassword.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             txtPassword.BackColor = Color.White;
             txtPassword.BorderStyle = BorderStyle.None;
@@ -343,13 +345,13 @@ namespace ProjectorReservationSystem.Forms
             txtPassword.Location = new Point(16, 13);
             txtPassword.Name = "txtPassword";
             txtPassword.PlaceholderText = "Enter your password";
-            txtPassword.Size = new Size(308, 19);
+            txtPassword.Size = new Size(308, 18);
             txtPassword.TabIndex = 0;
             txtPassword.UseSystemPasswordChar = true;
             txtPassword.TextChanged += txtPassword_TextChanged;
-            //
+            // 
             // btnSubmit
-            //
+            // 
             btnSubmit.BackColor = Color.FromArgb(91, 63, 245);
             btnSubmit.Cursor = Cursors.Hand;
             btnSubmit.Dock = DockStyle.Fill;
@@ -357,34 +359,35 @@ namespace ProjectorReservationSystem.Forms
             btnSubmit.FlatStyle = FlatStyle.Flat;
             btnSubmit.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
             btnSubmit.ForeColor = Color.White;
-            btnSubmit.Location = new Point(0, 244);
+            btnSubmit.Location = new Point(0, 272);
             btnSubmit.Margin = new Padding(0);
             btnSubmit.Name = "btnSubmit";
             btnSubmit.Size = new Size(340, 48);
             btnSubmit.TabIndex = 8;
             btnSubmit.Text = "Log in";
             btnSubmit.UseVisualStyleBackColor = false;
-            //
+            btnSubmit.Click += btnSubmit_Click;
+            // 
             // linkLabel1
-            //
+            // 
             linkLabel1.ActiveLinkColor = Color.FromArgb(74, 49, 214);
             linkLabel1.Anchor = AnchorStyles.None;
             linkLabel1.AutoSize = true;
             linkLabel1.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
             linkLabel1.ForeColor = Color.FromArgb(91, 63, 245);
             linkLabel1.LinkColor = Color.FromArgb(91, 63, 245);
-            linkLabel1.Location = new Point(98, 310);
+            linkLabel1.Location = new Point(102, 330);
             linkLabel1.Margin = new Padding(0);
             linkLabel1.Name = "linkLabel1";
-            linkLabel1.Size = new Size(144, 19);
+            linkLabel1.Size = new Size(135, 19);
             linkLabel1.TabIndex = 9;
             linkLabel1.TabStop = true;
             linkLabel1.Text = "No account? Sign up";
             linkLabel1.VisitedLinkColor = Color.FromArgb(91, 63, 245);
             linkLabel1.LinkClicked += linkLabel1_LinkClicked;
-            //
+            // 
             // LoginForm
-            //
+            // 
             AcceptButton = btnSubmit;
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;

@@ -8,6 +8,8 @@ using System.Windows.Forms;
 using ProjectorReservationSystem.Controls;
 using ProjectorReservationSystem.Helpers;
 using ProjectorReservationSystem.Pages;
+using ProjectorReservationSystem.DataAccess;
+using ProjectorReservationSystem.Models;
 
 namespace ProjectorReservationSystem.Forms
 {
@@ -30,12 +32,16 @@ namespace ProjectorReservationSystem.Forms
         public event EventHandler<NotificationPopup>? NotificationsOpening;
 
         private NotificationPopup? _popup;
+        private Label? _lblNoDecisions;
         private long _popupClosedTick;
 
         public MainForm()
         {
             InitializeComponent();
+            //LoadRecentDecisions();
             _navButtons = new[] { btnNavDashboard, btnNavReservations, btnNavEquipment, btnNavHistory };
+            AppEvents.DataChanged += LoadRecentDecisions;
+            FormClosed += (s, e) => AppEvents.DataChanged -= LoadRecentDecisions;
         }
 
         // ---------------------------------------------------------------------
@@ -78,6 +84,8 @@ namespace ProjectorReservationSystem.Forms
         private void MainForm_Load(object sender, EventArgs e)
         {
             ShowPage<DashBoardPage>(btnNavDashboard, "Overview");
+            SetUnreadNotifications(0);   // hides the template "2" bell badge until real counts exist
+            LoadRecentDecisions();       // replaces the template rows and counts with real data
         }
 
         private void btnNavDashboard_Click(object sender, EventArgs e)
@@ -144,7 +152,7 @@ namespace ProjectorReservationSystem.Forms
             }
             else
             {
-                AddSampleNotifications(popup);
+
             }
 
             popup.FormClosed += (s, args) =>
@@ -156,12 +164,7 @@ namespace ProjectorReservationSystem.Forms
             popup.ShowBelow(this, btnNotifications);
         }
 
-        private static void AddSampleNotifications(NotificationPopup popup)
-        {
-            popup.AddNotification(ActivityKind.Approved, "PJ-03 request approved", "2 min ago", true);
-            popup.AddNotification(ActivityKind.Rejected, "PJ-07 request rejected", "1 hour ago", true);
-            popup.AddNotification(ActivityKind.Returned, "PJ-05 marked as returned", "Yesterday", false);
-        }
+
 
         /// <summary>Shows a page inside the center canvas (each page is created once and reused).</summary>
         private void ShowPage<T>(RoundedButton activeNav, string title) where T : UserControl, new()
@@ -193,8 +196,114 @@ namespace ProjectorReservationSystem.Forms
             }
         }
 
+        private void btnMore_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void txtSearch_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnNewReservation_Click(object sender, EventArgs e)
+        {
+            using var form = new ReserveForm();
+            if (form.ShowDialog(FindForm()) == DialogResult.OK)
+            {
+                this.DialogResult = DialogResult.OK;
+                this.Close();      // show the new row
+            }
+        }
+
         // TODO (not wired yet, because no matching screens/logic exist in the project):
         //   btnNewReservation  -> open the "new reservation" flow
         //   btnSettings, btnMore, txtSearch -> settings / more menu / search
+
+        public void LoadRecentDecisions()
+        {
+            User? user = Session.CurrentUser;
+            if (user == null) return;
+
+            List<Reservation> all = new ReservationRepository().GetAll(user.IsAdmin() ? null : user.Id);
+
+            int myPending = all.Count(r => r.UserId == user.Id && r.Status == "Pending");
+            int myApproved = all.Count(r => r.UserId == user.Id && r.Status == "Approved");
+            SetMyRequests(myPending, myApproved);
+
+            List<Reservation> decisions = all
+                .Where(r => r.Status != "Pending")
+                .OrderByDescending(r => r.UpdatedAt)
+                .Take(3)
+                .ToList();
+
+            lblToday.Text = "Latest";
+            lblYesterday.Visible = false;
+            pnlDivider.Visible = false;
+            rowReturned.Top = rowRejected.Bottom + (rowRejected.Top - rowApproved.Bottom);
+
+            ActivityRow[] rows = { rowApproved, rowRejected, rowReturned };
+            for (int i = 0; i < rows.Length; i++)
+            {
+                bool has = i < decisions.Count;
+                rows[i].Visible = has;
+                if (!has)
+                {
+                    // wipe any leftover text so old/template values can never show again
+                    rows[i].Title = rows[i].Subtitle = rows[i].TimeText = "";
+                    continue;
+                }
+
+                Reservation r = decisions[i];
+                rows[i].Kind = StatusToKind(r.Status);
+                rows[i].Title = r.ProjectorCode + " request";
+                rows[i].Subtitle = r.Status;
+                rows[i].TimeText = TimeAgo(r.UpdatedAt);
+            }
+
+            // empty state
+            if (_lblNoDecisions == null)
+            {
+                _lblNoDecisions = new Label
+                {
+                    Text = "No decisions yet",
+                    AutoSize = true,
+                    BackColor = Color.White,
+                    ForeColor = Color.FromArgb(107, 107, 138),
+                    Font = new Font("Segoe UI", 9F),
+                    Location = new Point(rowApproved.Left, rowApproved.Top + 8)
+                };
+                pnlRight.Controls.Add(_lblNoDecisions);
+            }
+            _lblNoDecisions.Visible = decisions.Count == 0;
+            _lblNoDecisions.BringToFront();
+        }
+
+        private static ActivityKind StatusToKind(string status)
+        {
+            if (status == "Rejected") return ActivityKind.Rejected;
+            if (status == "Returned") return ActivityKind.Returned;
+            return ActivityKind.Approved;                    // Approved and In Use
+        }
+
+        private static string TimeAgo(DateTime when)
+        {
+            TimeSpan span = DateTime.Now - when;
+            if (span.TotalMinutes < 1) return "Just now";
+            if (span.TotalHours < 1) return (int)span.TotalMinutes + " min ago";
+            if (span.TotalDays < 1) return (int)span.TotalHours + " hr ago";
+            if (span.TotalDays < 2) return "Yesterday";
+            return when.ToString("MMM d");
+        }
+
+        private void pnlRight_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void pnlTopBar_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
     }
 }

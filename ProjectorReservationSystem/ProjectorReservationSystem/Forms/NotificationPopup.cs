@@ -35,6 +35,10 @@ namespace ProjectorReservationSystem.Forms
         /// Adds one notification row. Unread rows get the light purple highlight.
         /// Example: AddNotification(ActivityKind.Approved, "PJ-03 request approved", "2 min ago", true)
         /// </summary>
+        
+        
+        
+
         public void AddNotification(ActivityKind kind, string text, string timeAgo, bool unread = false)
         {
             var row = new RoundedPanel
@@ -59,6 +63,7 @@ namespace ProjectorReservationSystem.Forms
             _count++;
             FitToContent();
         }
+
 
         /// <summary>Shows the popup with its top-right corner just below the given control (e.g. the bell button).</summary>
         public void ShowBelow(Form owner, Control anchor)
