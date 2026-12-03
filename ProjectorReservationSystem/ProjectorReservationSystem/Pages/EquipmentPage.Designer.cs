@@ -49,6 +49,7 @@ namespace ProjectorReservationSystem.Pages
             btnLogRepair = new ProjectorReservationSystem.Controls.RoundedButton();
             btnUpdateCondition = new ProjectorReservationSystem.Controls.RoundedButton();
             lblProjectorsTitle = new Label();
+            btnDeleteProjector = new ProjectorReservationSystem.Controls.RoundedButton();
             cardRepairs.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvRepairLogs).BeginInit();
             pnlLogsHeader.SuspendLayout();
@@ -206,6 +207,7 @@ namespace ProjectorReservationSystem.Pages
             // pnlToolbar
             // 
             pnlToolbar.BackColor = Color.FromArgb(246, 246, 252);
+            pnlToolbar.Controls.Add(btnDeleteProjector);
             pnlToolbar.Controls.Add(btnAddProjector);
             pnlToolbar.Controls.Add(btnLogRepair);
             pnlToolbar.Controls.Add(btnUpdateCondition);
@@ -283,6 +285,25 @@ namespace ProjectorReservationSystem.Pages
             lblProjectorsTitle.TabIndex = 0;
             lblProjectorsTitle.Text = "Projectors";
             // 
+            // btnDeleteProjector
+            // 
+            btnDeleteProjector.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnDeleteProjector.BackColor = Color.White;
+            btnDeleteProjector.BorderColor = Color.FromArgb(236, 236, 244);
+            btnDeleteProjector.Cursor = Cursors.Hand;
+            btnDeleteProjector.FlatAppearance.BorderSize = 0;
+            btnDeleteProjector.FlatStyle = FlatStyle.Flat;
+            btnDeleteProjector.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnDeleteProjector.ForeColor = Color.FromArgb(31, 29, 59);
+            btnDeleteProjector.HoverColor = Color.FromArgb(239, 236, 254);
+            btnDeleteProjector.Location = new Point(409, 3);
+            btnDeleteProjector.Name = "btnDeleteProjector";
+            btnDeleteProjector.Size = new Size(143, 41);
+            btnDeleteProjector.TabIndex = 4;
+            btnDeleteProjector.Text = "Delete";
+            btnDeleteProjector.UseVisualStyleBackColor = false;
+            btnDeleteProjector.Click += btnDeleteProjector_Click;
+            // 
             // EquipmentPage
             // 
             AutoScaleDimensions = new SizeF(96F, 96F);
@@ -328,5 +349,6 @@ namespace ProjectorReservationSystem.Pages
         private ProjectorReservationSystem.Controls.RoundedButton btnUpdateCondition;
         private ProjectorReservationSystem.Controls.RoundedButton btnLogRepair;
         private Controls.RoundedButton btnAddProjector;
+        private Controls.RoundedButton btnDeleteProjector;
     }
 }

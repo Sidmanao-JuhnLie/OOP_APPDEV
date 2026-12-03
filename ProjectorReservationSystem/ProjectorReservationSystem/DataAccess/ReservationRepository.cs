@@ -54,7 +54,7 @@ namespace ProjectorReservationSystem.DataAccess
             using var conn = Database.GetConnection();
             conn.Open();
 
-            string sql = @"SELECT r.Id, r.UserId, r.ProjectorId, r.ReservedDate, r.StartTime, r.EndTime, r.Status, r.UpdatedAt,
+            string sql = @"SELECT r.Id, r.UserId, r.ProjectorId, r.ReservedDate, r.StartTime, r.EndTime, r.Status, r.UpdatedAt, r.UserSeen,
                                   u.FullName, p.Code
                            FROM tbl_reservation r
                            JOIN tbl_users u ON u.Id = r.UserId
@@ -78,6 +78,7 @@ namespace ProjectorReservationSystem.DataAccess
                     EndTime = (string)reader["EndTime"],
                     Status = (string)reader["Status"],
                     UpdatedAt = (DateTime)reader["UpdatedAt"],
+                    IsUnread = (int)reader["UserSeen"] == 0,
                     BorrowerName = (string)reader["FullName"],
                     ProjectorCode = (string)reader["Code"]
                 });
@@ -127,7 +128,11 @@ namespace ProjectorReservationSystem.DataAccess
                 }
             }
 
-            var update = new SqlCommand("UPDATE tbl_reservation SET Status = @s, UpdatedAt = GETDATE() WHERE Id = @id", conn, tx);
+            var update = new SqlCommand(
+                @"UPDATE tbl_reservation
+                SET Status = @s, UpdatedAt = GETDATE(),
+                UserSeen = CASE WHEN @s = 'Pending' THEN 1 ELSE 0 END
+                WHERE Id = @id", conn, tx);
             update.Parameters.AddWithValue("@s", newStatus);
             update.Parameters.AddWithValue("@id", id);
             update.ExecuteNonQuery();
@@ -154,6 +159,17 @@ namespace ProjectorReservationSystem.DataAccess
             del.ExecuteNonQuery();
 
             tx.Commit();
+        }
+
+        // the user opened the bell: their decisions are now read
+        public void MarkAllSeen(int userId)
+        {
+            using var conn = Database.GetConnection();
+            conn.Open();
+
+            var cmd = new SqlCommand("UPDATE tbl_reservation SET UserSeen = 1 WHERE UserId = @uid AND UserSeen = 0", conn);
+            cmd.Parameters.AddWithValue("@uid", userId);
+            cmd.ExecuteNonQuery();
         }
     }
 }
