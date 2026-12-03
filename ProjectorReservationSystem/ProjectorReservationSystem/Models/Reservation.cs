@@ -18,6 +18,7 @@ namespace ProjectorReservationSystem.Models
         public string BorrowerName { get; set; } = "";
         public string ProjectorCode { get; set; } = "";
         public DateTime UpdatedAt { get; set; }
-        
+        public bool IsUnread { get; set; }
+
     }
 }

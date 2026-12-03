@@ -63,7 +63,6 @@
             label2.Size = new Size(124, 23);
             label2.TabIndex = 1;
             label2.Text = "Projector Code";
-            label2.Click += label2_Click;
             // 
             // label3
             // 
@@ -74,7 +73,6 @@
             label3.Size = new Size(59, 23);
             label3.TabIndex = 2;
             label3.Text = "Model";
-            label3.Click += label3_Click;
             // 
             // label4
             // 
@@ -85,7 +83,6 @@
             label4.Size = new Size(75, 23);
             label4.TabIndex = 3;
             label4.Text = "Location";
-            label4.Click += label4_Click;
             // 
             // label5
             // 
@@ -139,7 +136,7 @@
             btnCancel.TabIndex = 11;
             btnCancel.Text = "Cancel";
             btnCancel.UseVisualStyleBackColor = true;
-            btnCancel.Click += button1_Click;
+            btnCancel.Click += btnCancel_Click_1;
             // 
             // btnSave
             // 
@@ -150,7 +147,7 @@
             btnSave.TabIndex = 12;
             btnSave.Text = "Save";
             btnSave.UseVisualStyleBackColor = true;
-            btnSave.Click += button2_Click;
+            btnSave.Click += btnSave_Click_1;
             // 
             // cboCondition
             // 

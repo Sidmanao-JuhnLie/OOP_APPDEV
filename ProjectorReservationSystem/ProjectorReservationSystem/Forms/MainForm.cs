@@ -38,10 +38,70 @@ namespace ProjectorReservationSystem.Forms
         public MainForm()
         {
             InitializeComponent();
+            NotificationsOpening += OnNotificationsOpening;      // the bell now uses real data
+
+            AppEvents.DataChanged += UpdateBellBadge;            // badge updates after every change
+            FormClosed += (s, e) => AppEvents.DataChanged -= UpdateBellBadge;
             //LoadRecentDecisions();
             _navButtons = new[] { btnNavDashboard, btnNavReservations, btnNavEquipment, btnNavHistory };
             AppEvents.DataChanged += LoadRecentDecisions;
+            UpdateBellBadge();
             FormClosed += (s, e) => AppEvents.DataChanged -= LoadRecentDecisions;
+            
+        }
+        public void UpdateBellBadge()
+        {
+            User? user = Session.CurrentUser;
+            if (user == null) return;
+
+            List<Reservation> all = new ReservationRepository().GetAll(user.IsAdmin() ? null : user.Id);
+
+            int count = user.IsAdmin()
+                ? all.Count(r => r.Status == "Pending")          // admin: requests waiting for a decision
+                : all.Count(r => r.IsUnread);                    // user: decisions not seen yet
+
+            SetUnreadNotifications(count);                       // existing method of MainForm
+        }
+
+        // runs when the bell is clicked, fills the popup before it is shown
+        private void OnNotificationsOpening(object? sender, NotificationPopup popup)
+        {
+            User? user = Session.CurrentUser;
+            if (user == null) return;
+
+            var repo = new ReservationRepository();
+
+            if (user.IsAdmin())
+            {
+                List<Reservation> pending = repo.GetAll().Where(r => r.Status == "Pending").Take(8).ToList();
+                foreach (Reservation r in pending)
+                {
+                    popup.AddNotification(ActivityKind.Returned,
+                        r.BorrowerName + " requested " + r.ProjectorCode, TimeAgo(r.UpdatedAt), true);
+                }
+            }
+            else
+            {
+                List<Reservation> decisions = repo.GetAll(user.Id)
+                    .Where(r => r.Status != "Pending")
+                    .OrderByDescending(r => r.UpdatedAt)
+                    .Take(8)
+                    .ToList();
+
+                foreach (Reservation r in decisions)
+                {
+                    popup.AddNotification(StatusToKind(r.Status),
+                        r.ProjectorCode + " request " + r.Status.ToLower(), TimeAgo(r.UpdatedAt), r.IsUnread);
+                }
+
+                repo.MarkAllSeen(user.Id);        // they are being shown now, so they count as read
+                SetUnreadNotifications(0);
+            }
+
+            if (popup.Count == 0)
+            {
+                popup.AddNotification(ActivityKind.Returned, "No notifications yet", "", false);
+            }
         }
 
         // ---------------------------------------------------------------------
@@ -65,8 +125,8 @@ namespace ProjectorReservationSystem.Forms
 
         public void SetUnreadNotifications(int count)
         {
-            badgeNotif.Text = count.ToString();
-            badgeNotif.Visible = count > 0;
+            badgeNotif.Text = count > 9 ? "9+" : count.ToString();               // no number, just a red dot
+            badgeNotif.Visible = count > 0;     // the dot shows only when there is something new
         }
 
         private static string GetInitials(string name)
@@ -84,8 +144,8 @@ namespace ProjectorReservationSystem.Forms
         private void MainForm_Load(object sender, EventArgs e)
         {
             ShowPage<DashBoardPage>(btnNavDashboard, "Overview");
-            SetUnreadNotifications(0);   // hides the template "2" bell badge until real counts exist
             LoadRecentDecisions();       // replaces the template rows and counts with real data
+            UpdateBellBadge();           // shows the red badge if there is something new (replaces SetUnreadNotifications(0))
         }
 
         private void btnNavDashboard_Click(object sender, EventArgs e)

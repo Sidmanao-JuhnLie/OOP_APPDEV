@@ -11,7 +11,8 @@ using System.Text;
 using System.Windows.Forms;
 
 namespace ProjectorReservationSystem.Pages
-{
+{   
+
     public partial class EquipmentPage : UserControl
     {
         /// <summary>
@@ -44,6 +45,8 @@ namespace ProjectorReservationSystem.Pages
             // only the admin logs repairs and changes their status
             //bool isAdmin = Session.CurrentUser != null && Session.CurrentUser.IsAdmin();
             btnLogRepair.Visible = isAdmin;
+            btnDeleteProjector.Visible = isAdmin;
+            btnUpdateCondition.Visible = isAdmin;
             if (isAdmin) SetupRepairMenu();
             //LoadSampleData();
         }
@@ -136,7 +139,28 @@ namespace ProjectorReservationSystem.Pages
 
         private void btnUpdateCondition_Click(object sender, EventArgs e)
         {
-            UpdateConditionRequested?.Invoke(this, EventArgs.Empty);
+            UpdateConditionRequested?.Invoke(this, EventArgs.Empty);      // keep this existing line
+
+            if (Session.CurrentUser == null || !Session.CurrentUser.IsAdmin())
+            {
+                MessageBox.Show("Only the admin can update a projector's condition.");
+                return;
+            }
+
+            if (SelectedProjector == null)
+            {
+                MessageBox.Show("Select a projector in the table first.");
+                return;
+            }
+
+            Projector? projector = new ProjectorRepository().GetAll().FirstOrDefault(p => p.Code == SelectedProjector);
+            if (projector == null) return;
+
+            using var form = new UpdateConditionForm(projector);     // use AddProjectorForm(projector) if you kept that one
+            if (form.ShowDialog(FindForm()) == DialogResult.OK)
+            {
+                AppEvents.NotifyDataChanged();
+            }
         }
 
         private void btnLogRepair_Click(object sender, EventArgs e)
@@ -211,6 +235,33 @@ namespace ProjectorReservationSystem.Pages
             if (form.ShowDialog(FindForm()) == DialogResult.OK)
             {
                 LoadProjectors();      // refresh the grid so the new projector appears
+            }
+        }
+
+        private void btnDeleteProjector_Click(object sender, EventArgs e)
+        {
+            if (SelectedProjector == null)
+            {
+                MessageBox.Show("Select a projector in the table first.");
+                return;
+            }
+
+            Projector? projector = new ProjectorRepository().GetAll().FirstOrDefault(p => p.Code == SelectedProjector);
+            if (projector == null) return;
+
+            DialogResult answer = MessageBox.Show(
+                "Delete projector " + projector.Code + " (" + projector.Model + ")?\nIts repair logs will be deleted too.",
+                "Confirm delete", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+            if (answer != DialogResult.Yes) return;
+
+            try
+            {
+                new ProjectorRepository().Delete(projector.Id);
+                AppEvents.NotifyDataChanged();          // refreshes Equipment, Overview, History and the reserve list
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Cannot delete");
             }
         }
     }

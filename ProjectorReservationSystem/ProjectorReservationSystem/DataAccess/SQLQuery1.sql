@@ -4,7 +4,6 @@
    (SQL Server Object Explorer -> right-click server -> New Query).
    Safe to run again: it only creates what is missing.
    ===================================================================== */
-   
 IF DB_ID('ProjectorReservationDB') IS NULL
     CREATE DATABASE PrjectorReservationnDB;
 GO
